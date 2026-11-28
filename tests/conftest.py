@@ -40,6 +40,8 @@ def pytest_collection_modifyitems(config, items):
     skip_fc = pytest.mark.skip(reason="freecadcmd not found (set AIPE_CAD_FREECADCMD) or AIPE_CAD_SKIP_FREECAD=1")
     skip_cq = pytest.mark.skip(reason="optional package cadquery is not installed")
     fc_ok, cq_ok = _freecad_available(), _cadquery_available()
+    if os.environ.get("AIPE_CAD_REQUIRE_FREECAD") == "1" and not fc_ok:
+        raise pytest.UsageError("AIPE_CAD_REQUIRE_FREECAD=1 but freecadcmd was not found; refusing to skip the FreeCAD tests")
     for item in items:
         if "freecad" in item.keywords and not fc_ok:
             item.add_marker(skip_fc)

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/transformer.schema.json",
+  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/transformer.schema.json",
   "title": "AIPE CAD transformer parameters",
   "description": "E-core transformer with bobbin, windings, insulation barriers, terminals and mounting. SI units (metres, kilograms). Local frame: centre-leg axis = Z, mating plane z = 0, core width along X, depth along Y.",
   "type": "object",

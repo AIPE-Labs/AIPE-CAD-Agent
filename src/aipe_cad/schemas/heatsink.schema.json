@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/heatsink.schema.json",
+  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/heatsink.schema.json",
   "title": "AIPE CAD plate-fin heat sink parameters",
   "description": "Plate-fin heat sink with device footprints, isolation pads and mounting holes. SI units. Local frame: base underside z = 0, fins at z < 0, devices on top.",
   "type": "object",

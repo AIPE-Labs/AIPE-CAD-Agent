@@ -18,6 +18,18 @@ from .runner import FreeCADNotFoundError, WorkerError, find_freecadcmd, freecad_
 from .schema import get_schema, validate_params
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "examples"
+TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"   # packaged copies of examples/dab-10kw/params
+
+OUTPUT_FILES = {
+    "fcstd": "NAME.FCStd - editable FreeCAD document, one Part::Feature per body",
+    "step": "NAME.step - STEP AP214, all physical solids, product names equal the metadata body names",
+    "step_keepouts": "NAME.keepouts.step - keep-out and clearance-envelope volumes (when present)",
+    "metadata": "NAME.metadata.json - per-body volume, area, mass, bounding box, centre of mass; totals; STEP re-import check; mesh hints (SI units)",
+    "checks": "NAME.checks.json - interference, contacts, keep-out/envelope intrusions, fit pairs, clearance pairs, summary",
+    "render_png": "renders/NAME.png - shaded isometric view plus top/front/side projections, for a person to look at",
+}
+EXIT_CODES = {"0": "success", "1": "parameter or schema error", "2": "FreeCAD not found or worker error",
+              "3": "checks reported a failure (check, and build with --fail-on-check)", "4": "usage error"}
 
 
 def _print(obj) -> None:
@@ -100,7 +112,13 @@ def cmd_check(args) -> int:
 
 
 def cmd_example(args) -> int:
-    params_dir = (Path(args.params_dir) if args.params_dir else EXAMPLES_DIR / args.example / "params").resolve()
+    default_params = EXAMPLES_DIR / args.example / "params"
+    if not default_params.is_dir() and args.example == "dab-10kw":
+        default_params = TEMPLATES_DIR   # installed without the repository checkout (pip install from a wheel or URL)
+    params_dir = (Path(args.params_dir) if args.params_dir else default_params).resolve()
+    if not args.out_dir and not (EXAMPLES_DIR / args.example).is_dir():
+        _print({"status": "error", "error": "--out-dir is required when the package is installed without the repository examples"})
+        return 4
     out_dir = (Path(args.out_dir) if args.out_dir else EXAMPLES_DIR / args.example).resolve()
     if not params_dir.is_dir():
         _print({"status": "error", "error": f"parameter directory not found: {params_dir}"})
@@ -136,6 +154,47 @@ def cmd_example(args) -> int:
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     _print(f"summary written to {out_dir / 'summary.json'}")
     return worst
+
+
+def cmd_template(args) -> int:
+    path = TEMPLATES_DIR / f"{args.kind}.json"
+    params = resolve_refs(load_json(path), path.parent)   # the assembly template is written with its components inlined
+    text = json.dumps(params, indent=2) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        _print({"status": "ok", "kind": args.kind, "written": str(Path(args.output))})
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def cmd_describe(_args) -> int:
+    """Machine-readable description of the interface, so that an agent does not need to read the source."""
+    from .schema import BASE_ID
+    _print({
+        "tool": "aipe-cad", "version": __version__, "units": "SI: metres, kilograms, cubic metres; angles in degrees",
+        "kinds": {k: {"schema_id": f"{BASE_ID}{k}.schema.json", "schema_command": f"aipe-cad schema {k}",
+                      "template_command": f"aipe-cad template {k} -o {k}.json"} for k in KINDS},
+        "typical_sequence": ["aipe-cad find-freecad", "aipe-cad template heatsink -o heatsink.json",
+                             "edit the JSON (aipe-cad schema heatsink lists every field)", "aipe-cad validate heatsink heatsink.json",
+                             "aipe-cad build heatsink heatsink.json --out-dir out"],
+        "commands": {
+            "find-freecad": "stdout JSON {found, executable, version}",
+            "template": "stdout: a complete, valid parameter file for the kind (the 10 kW DAB example)",
+            "schema": "stdout: JSON Schema (draft 2020-12) of the parameter file",
+            "validate": "stdout JSON {valid, kind, name, warnings} or {valid: false, errors}; no FreeCAD needed",
+            "resolve": "stdout JSON: derived geometry and analytic volumes/masses; no FreeCAD needed",
+            "build": "stdout JSON {status, kind, name, files{...absolute paths}, duration_s, totals{bbox_m, size_m, volume_m3, mass_kg, surface_area_m2, body_count, mass_by_material_kg}, check_summary, warnings}",
+            "check": "as build, but only metadata and the check report are written; exit 3 when a check fails",
+            "example": "builds every kind of a bundled example and writes summary.json",
+            "materials": "stdout JSON: material table with densities",
+        },
+        "build_output_files": OUTPUT_FILES, "exit_codes": EXIT_CODES,
+        "check_status_values": {"pass": "all evaluated items pass", "review": "no failure, but at least one conductor pair is separated only by solid insulation and needs a person",
+                                "fail": "interference, keep-out/envelope intrusion, fit failure or an air path shorter than required"},
+        "scope": "illustrative parametric geometry for layout, mass, interference and clearance studies; not a manufacturable design; no standard compliance is asserted",
+    })
+    return 0
 
 
 def cmd_find_freecad(args) -> int:
@@ -208,6 +267,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-render", action="store_true")
     p.add_argument("--svg", action="store_true")
     p.set_defaults(func=cmd_example)
+
+    p = sub.add_parser("template", help="print a complete starting parameter file for a kind (the 10 kW DAB example)")
+    p.add_argument("kind", choices=KINDS)
+    p.add_argument("-o", "--output")
+    p.set_defaults(func=cmd_template)
+
+    p = sub.add_parser("describe", help="print a machine-readable description of commands, outputs and exit codes")
+    p.set_defaults(func=cmd_describe)
 
     p = sub.add_parser("find-freecad", help="show the freecadcmd executable that would be used")
     p.add_argument("--freecadcmd")

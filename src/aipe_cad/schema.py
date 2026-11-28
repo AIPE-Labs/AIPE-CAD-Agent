@@ -10,13 +10,14 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-from . import KINDS
+from . import KINDS, __version__
 from .materials import MATERIALS
 from .params.devices import PACKAGE_LIBRARY
 
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
-BASE_ID = "https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/"
+# pinned to the release tag so that an identifier always names one fixed document
+BASE_ID = f"https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v{__version__}/src/aipe_cad/schemas/"
 
 
 def _len(desc: str, positive: bool = True, default=None) -> dict:

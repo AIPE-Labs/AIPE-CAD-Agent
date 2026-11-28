@@ -6,22 +6,22 @@ domains: [power-electronics, mechanical-packaging, thermal-management]
 description: Parametric FreeCAD geometry for power-converter transformers, plate-fin heat sinks, liquid cold plates and full converter assemblies, with STEP/FCStd export, mesh metadata and interference/clearance checks driven by JSON parameters in SI units.
 status: experimental
 maturity: prototype
-repository: https://github.com/FulongLi/AIPE-CAD-Agent
+repository: https://github.com/AIPE-Labs/AIPE-CAD-Agent
 license: MIT
 capabilities: [parametric-transformer-cad, heat-sink-cad, cold-plate-cad, converter-assembly-cad, cad-interference-clearance-check]
 inputs:
   - name: transformer-parameters
     description: 'E-core transformer parameters (core letters, bobbin, windings with wire data, insulation, terminals, mounting, check requirements) in SI metres.'
-    schema: 'https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/transformer.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/transformer.schema.json'
   - name: heatsink-parameters
     description: 'Plate-fin heat sink parameters including device footprints and isolation hardware.'
-    schema: 'https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/heatsink.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/heatsink.schema.json'
   - name: coldplate-parameters
     description: 'Liquid cold plate parameters with serpentine channel, cover, ports and device footprints.'
-    schema: 'https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/coldplate.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/coldplate.schema.json'
   - name: assembly-parameters
     description: 'Converter assembly layout (chassis, cooling instances, transformer, boards with copper zones and keep-outs, connectors) referencing the component files.'
-    schema: 'https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/assembly.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/assembly.schema.json'
 outputs:
   - name: cad-geometry
     description: 'Editable FreeCAD FCStd document and STEP file per component and for the assembly; STEP product names equal the metadata body names.'
@@ -51,7 +51,7 @@ tools:
     platforms: [windows, linux, macos]
     url: https://www.freecad.org/
     limitations:
-      - 'Executed headless through freecadcmd (tested with FreeCAD 1.1.4 on Windows); geometry is built in millimetres and converted at the boundary.'
+      - 'Executed headless through freecadcmd (run in CI with FreeCAD 1.1.3 from conda-forge on Linux, and locally with 1.1.4 on Windows); geometry is built in millimetres and converted at the boundary.'
       - 'No GUI colours or appearance data are written to the FCStd/STEP files in console mode.'
       - 'Renders are matplotlib projections of tessellated shapes, not Coin3D offscreen renders.'
   - id: cadquery
@@ -74,6 +74,7 @@ validation:
     - tests/test_assembly_params_and_schema.py
     - tests/test_cli_and_manifest.py
     - tests/test_freecad_workers.py
+    - tests/test_freecad_geometry_checks.py
     - tests/test_cadquery_backend.py
     - examples/dab-10kw/summary.json
   limitations:
@@ -82,5 +83,6 @@ validation:
     - 'Clearance is measured as straight-line or one-bend air paths with Part.Shape.distToShape; creepage along insulating surfaces is not traced and conductors fully enclosed in insulation are reported for review.'
     - 'Required clearance and creepage values are caller inputs; no compliance with any standard is asserted.'
     - 'TDK E65/32/27 and Wolfspeed TO-247-4L dimensions are nominal values transcribed from the cited data sheets and must be verified against the current revisions.'
-    - 'No Engineering State adapter yet; integration with AIPE Core is planned, not implemented.'
-documentation: [README.md, docs/parameters.md, examples/dab-10kw/README.md]
+    - 'Supported constructions only: E-core pairs with bobbin windings, extruded plate-fin heat sinks, serpentine cold plates, TO-247-style devices; no planar magnetics, power modules, busbars, capacitors or enclosure (docs/scope-and-scaling.md).'
+    - 'No Engineering State adapter in this repository; AIPE-Workflows maps the Engineering State to parameter files in its own adapter.'
+documentation: [README.md, docs/agent-interface.md, docs/parameters.md, docs/outputs-and-checks.md, docs/scope-and-scaling.md, docs/validation.md, examples/dab-10kw/README.md]

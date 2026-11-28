@@ -1,0 +1,116 @@
+{
+  "kind": "transformer",
+  "name": "scale_transformer_e42",
+  "description": "Small E 42/21/20-class transformer (few-kW class), 16:8 turns. Geometric scaling probe only: dimensions chosen to exercise the parameter rules at this size, not a designed or verified component.",
+  "core": {
+    "shape": "E",
+    "total_width": 0.042,
+    "half_height": 0.0212,
+    "depth": 0.02,
+    "window_height": 0.0148,
+    "inner_width": 0.0295,
+    "centre_leg_width": 0.0122,
+    "air_gap": 0.0,
+    "material": "ferrite_n87",
+    "net": "pe",
+    "reference": "Nominal E 42/21/20 outline letters (A=42.0, B=21.2, C=29.5, D=14.8, E=12.2, F=20.0 mm), typed in as round numbers for a scaling probe; verify against a manufacturer data sheet before any use."
+  },
+  "bobbin": {
+    "wall_thickness": 0.0015,
+    "flange_thickness": 0.0015,
+    "core_clearance": 0.0003,
+    "window_clearance": 0.0005,
+    "pin_strip_width": 0.006,
+    "corner_radius": 0.001,
+    "material": "bobbin_pet_gf"
+  },
+  "windings": [
+    {
+      "name": "primary",
+      "turns": 16,
+      "net": "primary",
+      "margin": 0.002,
+      "terminal_count": 2,
+      "terminal_side": "-y",
+      "conductor": {
+        "type": "litz",
+        "outer_diameter": 0.0016,
+        "strand_count": 120,
+        "strand_diameter": 0.0001,
+        "insulation_thickness": 5e-05,
+        "fill_factor": 0.4
+      }
+    },
+    {
+      "name": "secondary",
+      "turns": 8,
+      "net": "secondary",
+      "margin": 0.002,
+      "terminal_count": 2,
+      "terminal_side": "+y",
+      "conductor": {
+        "type": "foil",
+        "foil_thickness": 0.0001,
+        "insulation_thickness": 5e-05
+      }
+    }
+  ],
+  "insulation": {
+    "inter_winding_barrier": 0.0005,
+    "outer_wrap": 0.0003,
+    "fill_margins": true,
+    "material": "kapton"
+  },
+  "terminals": {
+    "style": "pin",
+    "diameter": 0.0015,
+    "length": 0.012,
+    "pitch": 0.005,
+    "flange": "top",
+    "direction": "+z",
+    "material": "brass"
+  },
+  "mounting": {
+    "clips": true,
+    "clip_thickness": 0.0008,
+    "clip_width": 0.006,
+    "clip_inset": 0.002,
+    "clip_material": "stainless_steel",
+    "base_plate": true,
+    "plate_thickness": 0.002,
+    "plate_margin_x": 0.012,
+    "hole_diameter": 0.0045,
+    "hole_inset": 0.006,
+    "plate_material": "aluminium_6063",
+    "net": "pe"
+  },
+  "clearance_envelope_margin": 0.005,
+  "checks": {
+    "interference": {
+      "enabled": true,
+      "min_overlap_volume": 1e-12
+    },
+    "clearance_pairs": [
+      {
+        "net_a": "primary",
+        "net_b": "secondary",
+        "required_clearance": 0.0055,
+        "required_creepage": 0.008,
+        "note": "illustrative caller-supplied values for the 800 V primary to 400 V secondary isolation; not a standard assertion"
+      },
+      {
+        "net_a": "primary",
+        "net_b": "pe",
+        "required_clearance": 0.002,
+        "required_creepage": 0.004,
+        "note": "illustrative functional-insulation value to earthed core/mounting parts"
+      },
+      {
+        "net_a": "secondary",
+        "net_b": "pe",
+        "required_clearance": 0.002,
+        "required_creepage": 0.004
+      }
+    ]
+  }
+}

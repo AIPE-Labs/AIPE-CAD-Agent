@@ -74,3 +74,17 @@ def test_aipe_manifest_valid_against_registry_schema():
     for ref in manifest["documentation"] + manifest["validation"]["evidence"]:
         if not ref.startswith("https://"):
             assert (ROOT / ref).exists(), ref
+
+
+def test_scaling_example_parameter_files_validate():
+    """The small/large probes in examples/scaling pass the schema and the derived rules without FreeCAD."""
+    from pathlib import Path
+    from aipe_cad.params import load_json, resolve
+    from aipe_cad.schema import validate_params
+    folder = Path(__file__).resolve().parents[1] / "examples" / "scaling"
+    files = sorted(folder.glob("*.json"))
+    assert len(files) == 3
+    for path in files:
+        params = load_json(path)
+        assert validate_params(params["kind"], params) == [], path.name
+        assert resolve(params["kind"], params)["name"] == params["name"]

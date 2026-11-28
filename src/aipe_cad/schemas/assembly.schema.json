@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/assembly.schema.json",
+  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/assembly.schema.json",
   "title": "AIPE CAD converter assembly parameters",
   "description": "Converter assembly in one coordinate system (origin at the chassis top-face centre, X long axis, Z up). SI units.",
   "$defs": {

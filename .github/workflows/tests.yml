@@ -1,6 +1,10 @@
 name: Tests
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,6 +28,13 @@ jobs:
           python -m pip install -e .[dev]
       - name: Parameter rules, schemas, CLI and manifest (no FreeCAD on this runner)
         run: python -m pytest -q -ra -m "not freecad and not cadquery" --junitxml=pytest-pure.xml
+      - name: Installed package works outside the checkout (wheel, no repository files)
+        run: |
+          python -m pip wheel --no-deps -w dist .
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install -q dist/*.whl
+          cd /tmp && /tmp/clean/bin/aipe-cad template transformer -o t.json && /tmp/clean/bin/aipe-cad validate transformer t.json
+          /tmp/clean/bin/aipe-cad template assembly -o a.json && /tmp/clean/bin/aipe-cad validate assembly a.json
+          /tmp/clean/bin/aipe-cad describe > /dev/null
       - name: Report what did not run here
         run: |
           echo "FreeCAD-marked tests (volumes vs analytic formulas, STEP re-import, interference and clearance cases)"
@@ -92,6 +103,15 @@ jobs:
                   print(f"  {kind}: check status differs from the recorded {recorded['components'][kind]['check_summary']['status']}"); bad = True
           sys.exit(1 if bad else 0)
           PY
+      - name: README path from nothing (template, validate, build, picture) outside the checkout
+        run: |
+          mkdir -p ci-out/readme-path && cd ci-out/readme-path
+          for kind in heatsink transformer; do
+            aipe-cad template $kind -o $kind.json
+            aipe-cad validate $kind $kind.json
+            aipe-cad build $kind $kind.json --out-dir out --fail-on-check > $kind.build.json
+            python -c "import json,sys,pathlib; r=json.load(open('$kind.build.json')); print('$kind', r['status'], r['totals']['mass_kg'], r['check_summary']['status']); f=r['files']; sys.exit(0 if r['status']=='ok' and all(pathlib.Path(f[k]).is_file() for k in ('step','fcstd','metadata','checks','render_png')) else 1)"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

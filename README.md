@@ -16,25 +16,46 @@ manufacturable designs, and nothing asserts compliance with any standard.
 - Editable `.FCStd` and STEP export, per-body volume/mass/bounding-box metadata, Gmsh mesh hints
 - Interference, keep-out, fit and net-to-net clearance checks against caller-supplied requirements
 - Pure-Python parameter layer (schemas and derived rules) usable without FreeCAD, CLI and Python API
+- A PNG render of every model (isometric view and three projections) so that a person can look at the result
 
 ## Installation
 
-Python ≥ 3.10 plus FreeCAD 1.x providing `freecadcmd` (found via `--freecadcmd`, `AIPE_CAD_FREECADCMD`,
-`PATH` or the standard install folders; Windows: `winget install FreeCAD.FreeCAD --scope user`).
+Python ≥ 3.10 and FreeCAD 1.x providing `freecadcmd`. This repository is all you need; no other AIPE
+package is required.
+
+Linux or macOS, in one environment (this is what CI does on a clean Ubuntu machine, FreeCAD 1.1.3):
 
 ```bash
-git clone https://github.com/FulongLi/AIPE-CAD-Agent
+conda create -n aipe-cad -c conda-forge python=3.11 freecad=1.1.3 matplotlib-base pip   # or mamba / micromamba
+conda activate aipe-cad
+git clone https://github.com/AIPE-Labs/AIPE-CAD-Agent
 cd AIPE-CAD-Agent
 python -m pip install -e .[dev]
 aipe-cad find-freecad
 ```
 
+Ubuntu 24.04 has no `freecad` apt package. With a FreeCAD installed another way (Windows:
+`winget install FreeCAD.FreeCAD --scope user`; the FreeCAD installers bundle matplotlib for the renders),
+install the package with any Python and point to the executable with `--freecadcmd` or
+`AIPE_CAD_FREECADCMD` if it is not on `PATH` or in a standard install folder.
+
 ## Usage
 
+A parametric heat sink from nothing, with a picture:
+
 ```bash
-aipe-cad validate transformer examples/dab-10kw/params/transformer.json
-aipe-cad build heatsink examples/dab-10kw/params/heatsink.json --out-dir out/heatsink
-aipe-cad example dab-10kw --out-dir examples/dab-10kw      # all four kinds + summary.json
+aipe-cad template heatsink -o heatsink.json     # a complete parameter file (SI units) to edit
+aipe-cad validate heatsink heatsink.json        # schema and rules, no FreeCAD needed
+aipe-cad build heatsink heatsink.json --out-dir out
+# out/dab_heatsink.step, .FCStd, .metadata.json, .checks.json and out/renders/dab_heatsink.png
+```
+
+The same works for `transformer`, `coldplate` and `assembly`. `aipe-cad schema <kind>` lists every
+field; `aipe-cad describe` prints the commands, output files and exit codes as JSON for agents
+(see [docs/agent-interface.md](docs/agent-interface.md)).
+
+```bash
+aipe-cad example dab-10kw --out-dir out/dab-10kw      # all four kinds + summary.json, about 2 minutes
 ```
 
 ```python
@@ -45,13 +66,13 @@ params = load_json("examples/dab-10kw/params/heatsink.json")
 params["fins"]["pitch"] = 0.0045                       # metres
 resolved = resolve("heatsink", params)                 # rules and derived geometry, no FreeCAD needed
 job = run_job("heatsink", params, "out/hs")            # spawns freecadcmd: FCStd, STEP, metadata, checks
-print(job.totals["mass_kg"], job.check_summary["status"])
+print(job.totals["mass_kg"], job.check_summary["status"], job.files["render_png"])
 ```
 
 ## Project Information
 
-- Version: 0.1.0
-- Status: Prototype (geometry and checks executed with FreeCAD 1.1.4; illustrative models only)
+- Version: 0.2.0 ([changelog](CHANGELOG.md))
+- Status: Prototype (geometry and checks executed in CI with FreeCAD 1.1.3 on Linux, and locally with 1.1.4 on Windows; illustrative models only)
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
 - License: MIT (FreeCAD is used as an external LGPL executable; CadQuery is an optional Apache-2.0 backend)
@@ -59,6 +80,8 @@ print(job.totals["mass_kg"], job.check_summary["status"])
 ## Documentation
 
 - [Parameters and derived rules](docs/parameters.md)
+- [Interface for agents and scripts](docs/agent-interface.md)
 - [Outputs, checks and limitations](docs/outputs-and-checks.md)
+- [Scope, and what changes from a few kilowatts to a hundred](docs/scope-and-scaling.md)
 - [Validation record and test matrix](docs/validation.md)
 - [10 kW DAB example](examples/dab-10kw/README.md)

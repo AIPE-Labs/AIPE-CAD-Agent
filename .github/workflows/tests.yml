@@ -73,6 +73,7 @@ jobs:
           import json, pathlib, sys
           out = pathlib.Path("ci-out/dab-10kw")
           summary = json.loads((out / "summary.json").read_text())
+          recorded = json.loads(pathlib.Path("examples/dab-10kw/summary.json").read_text())
           print("FreeCAD:", summary["freecad"]["version"])
           bad = False
           for kind, c in summary["components"].items():
@@ -82,6 +83,13 @@ jobs:
               t = c["totals"]
               print(f"{kind}: {c['duration_s']} s, {t['body_count']} bodies, {t['mass_kg']:.4f} kg, checks={c['check_summary']['status']}, missing={missing}")
               bad = bad or bool(missing)
+              # the recorded example in the repository (built on Windows with FreeCAD 1.1.4) must reproduce here
+              ref = recorded["components"][kind]["totals"]
+              for key in ("volume_m3", "mass_kg", "body_count"):
+                  if abs(t[key] - ref[key]) > 1e-6 * abs(ref[key]):
+                      print(f"  {kind}.{key}: built {t[key]!r} differs from recorded {ref[key]!r}"); bad = True
+              if c["check_summary"]["status"] != recorded["components"][kind]["check_summary"]["status"]:
+                  print(f"  {kind}: check status differs from the recorded {recorded['components'][kind]['check_summary']['status']}"); bad = True
           sys.exit(1 if bad else 0)
           PY
       - uses: actions/upload-artifact@v4

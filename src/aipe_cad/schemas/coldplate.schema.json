@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/FulongLi/AIPE-CAD-Agent/main/src/aipe_cad/schemas/coldplate.schema.json",
+  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/coldplate.schema.json",
   "title": "AIPE CAD liquid cold plate parameters",
   "description": "Cold plate with a boolean-cut serpentine channel, cover, hose bosses and device footprints. SI units. Local frame: channel face z = 0, plate above, cover below.",
   "type": "object",

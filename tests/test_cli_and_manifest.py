@@ -88,3 +88,38 @@ def test_scaling_example_parameter_files_validate():
         params = load_json(path)
         assert validate_params(params["kind"], params) == [], path.name
         assert resolve(params["kind"], params)["name"] == params["name"]
+
+
+def test_cli_template_is_packaged_valid_and_in_sync(capsys, tmp_path):
+    """`aipe-cad template` works without the repository examples and yields a file that validates."""
+    for kind in ("transformer", "heatsink", "coldplate", "assembly"):
+        packaged = cli.TEMPLATES_DIR / f"{kind}.json"
+        assert packaged.read_text(encoding="utf-8") == (PARAMS / f"{kind}.json").read_text(encoding="utf-8"), kind
+        target = tmp_path / f"{kind}.json"
+        assert cli.main(["template", kind, "-o", str(target)]) == 0
+        capsys.readouterr()
+        assert cli.main(["validate", kind, str(target)]) == 0     # stand-alone: no sibling files needed
+        assert json.loads(capsys.readouterr().out)["valid"] is True
+
+
+def test_cli_describe_lists_every_command_and_kind(capsys):
+    assert cli.main(["describe"]) == 0
+    info = json.loads(capsys.readouterr().out)
+    assert set(info["kinds"]) == {"transformer", "heatsink", "coldplate", "assembly"}
+    parser_commands = set(cli.build_parser()._subparsers._group_actions[0].choices)
+    assert set(info["commands"]) | {"describe"} == parser_commands
+    assert set(info["build_output_files"]) == {"fcstd", "step", "step_keepouts", "metadata", "checks", "render_png"}
+
+
+def test_schema_identifiers_are_pinned_to_this_version():
+    import aipe_cad
+    from aipe_cad.schema import get_schema
+    manifest = yaml.safe_load((ROOT / "aipe.yaml").read_text(encoding="utf-8"))
+    prefix = f"https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v{aipe_cad.__version__}/src/aipe_cad/schemas/"
+    assert manifest["repository"] == "https://github.com/AIPE-Labs/AIPE-CAD-Agent"
+    for item in manifest["inputs"]:
+        assert item["schema"].startswith(prefix), item["schema"]
+    for kind in aipe_cad.KINDS:
+        assert get_schema(kind)["$id"] == f"{prefix}{kind}.schema.json"
+    assert f'version = "{aipe_cad.__version__}"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert f"## {aipe_cad.__version__} " in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

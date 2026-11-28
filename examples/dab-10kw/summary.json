@@ -262,7 +262,7 @@
     }
   },
   "freecad": {
-    "executable": "C:\\Users\\Zhongnan Qian\\AppData\\Local\\Programs\\FreeCAD 1.1\\bin\\freecadcmd.exe",
+    "executable": "freecadcmd.exe (FreeCAD 1.1 per-user install on Windows 11; local path removed)",
     "version": "FreeCAD 1.1.4 Revision: 20260928 (Git shallow)"
   }
 }

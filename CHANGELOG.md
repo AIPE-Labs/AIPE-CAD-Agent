@@ -1,5 +1,20 @@
 # Changelog
 
+## Repository history note - 2026-12-10
+
+The history of this repository was rewritten on 2026-12-10 to remove a personal file-system path from one
+recorded example file in older commits. Code, parameters and all numbers are unchanged, and the content of
+`main` is byte-for-byte the same as before.
+
+- Every commit id changed. `main` went from `a50d311b25c278e831e698a6731b33b7bf2e4e43` to
+  `4f5bfc32c765a20460aa499aed4c2d523d1d7a3b`.
+- The tag and release `v0.2.0` were recreated on the equivalent commit `4f5bfc32c765a20460aa499aed4c2d523d1d7a3b`
+  (previously `a50d311b25c278e831e698a6731b33b7bf2e4e43`).
+- The "Verified" marks of the commits made before the rewrite were lost, because a rewrite removes signatures.
+- The full list of old and new ids is in `docs/history-rewrite-2026-12-commit-map.txt`.
+
+Anything that pinned an old commit id of this repository must use the new id.
+
 ## 0.2.0 - 2026-11-28
 
 First release from the AIPE-Labs organisation.

@@ -28,7 +28,7 @@ OUTPUT_FILES = {
     "checks": "NAME.checks.json - interference, contacts, keep-out/envelope intrusions, fit pairs, clearance pairs, summary",
     "render_png": "renders/NAME.png - shaded isometric view plus top/front/side projections, for a person to look at",
 }
-EXIT_CODES = {"0": "success", "1": "parameter or schema error", "2": "FreeCAD not found or worker error",
+EXIT_CODES = {"0": "success", "1": "parameter or schema error (self-test: at least one check failed)", "2": "FreeCAD not found or worker error",
               "3": "checks reported a failure (check, and build with --fail-on-check)", "4": "usage error"}
 
 
@@ -175,10 +175,11 @@ def cmd_describe(_args) -> int:
         "tool": "aipe-cad", "version": __version__, "units": "SI: metres, kilograms, cubic metres; angles in degrees",
         "kinds": {k: {"schema_id": f"{BASE_ID}{k}.schema.json", "schema_command": f"aipe-cad schema {k}",
                       "template_command": f"aipe-cad template {k} -o {k}.json"} for k in KINDS},
-        "typical_sequence": ["aipe-cad find-freecad", "aipe-cad template heatsink -o heatsink.json",
+        "typical_sequence": ["aipe-cad self-test", "aipe-cad find-freecad", "aipe-cad template heatsink -o heatsink.json",
                              "edit the JSON (aipe-cad schema heatsink lists every field)", "aipe-cad validate heatsink heatsink.json",
                              "aipe-cad build heatsink heatsink.json --out-dir out"],
         "commands": {
+            "self-test": "plain text, one PASS/FAIL line per check; exit 0 when all pass, 1 otherwise; needs no FreeCAD and no repository files",
             "find-freecad": "stdout JSON {found, executable, version}",
             "template": "stdout: a complete, valid parameter file for the kind (the 10 kW DAB example)",
             "schema": "stdout: JSON Schema (draft 2020-12) of the parameter file",
@@ -195,6 +196,12 @@ def cmd_describe(_args) -> int:
         "scope": "illustrative parametric geometry for layout, mass, interference and clearance studies; not a manufacturable design; no standard compliance is asserted",
     })
     return 0
+
+
+def cmd_self_test(args) -> int:
+    from .selftest import run_self_test
+    return run_self_test(use_freecad=not args.no_freecad, freecadcmd=args.freecadcmd,
+                         emit=lambda text: sys.stdout.write(text.encode("ascii", "replace").decode("ascii") + "\n"))
 
 
 def cmd_find_freecad(args) -> int:
@@ -275,6 +282,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("describe", help="print a machine-readable description of commands, outputs and exit codes")
     p.set_defaults(func=cmd_describe)
+
+    p = sub.add_parser("self-test", help="check the installed package without a checkout; passes without FreeCAD and says what was not checked")
+    p.add_argument("--no-freecad", action="store_true", help="do not build geometry even when FreeCAD is found")
+    p.add_argument("--freecadcmd")
+    p.set_defaults(func=cmd_self_test)
 
     p = sub.add_parser("find-freecad", help="show the freecadcmd executable that would be used")
     p.add_argument("--freecadcmd")

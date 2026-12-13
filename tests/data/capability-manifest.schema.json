@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-Registry/v0.1.0/schema/capability-manifest.schema.json",
+  "$id": "https://raw.githubusercontent.com/AIPE-Labs/AIPE-Registry/v0.3.0/schema/capability-manifest.schema.json",
   "title": "AIPE capability manifest v0.1",
   "type": "object",
   "additionalProperties": false,
@@ -24,8 +24,8 @@
       "type": "object", "additionalProperties": false,
       "required": ["core", "engineering_state", "integration"],
       "properties": {
-        "core": {"const": "0.1.x"},
-        "engineering_state": {"const": "0.1.x"},
+        "core": {"$ref": "#/$defs/contract_line"},
+        "engineering_state": {"$ref": "#/$defs/contract_line"},
         "integration": {"enum": ["native", "mapped", "none"]}
       }
     },
@@ -41,9 +41,49 @@
       }
     },
     "documentation": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/reference"}},
+    "quickstart": {"$ref": "#/$defs/quickstart"},
+    "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/task"}},
     "extensions": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9-]*[.:][a-z][a-z0-9_.:-]*$"}}
   },
   "$defs": {
+    "contract_line": {"enum": ["0.1.x", "0.2.x"]},
+    "command": {"type": "string", "minLength": 1, "maxLength": 600, "pattern": "^\\S[^\\n\\r]*$"},
+    "quickstart": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "install": {"$ref": "#/$defs/command"},
+        "requires": {"$ref": "#/$defs/nonemptyStrings"},
+        "self_test": {"$ref": "#/$defs/command"},
+        "first_command": {"$ref": "#/$defs/command"},
+        "mcp": {
+          "type": "object", "additionalProperties": false, "required": ["command"],
+          "properties": {"command": {"$ref": "#/$defs/command"}, "transport": {"enum": ["stdio", "http"]}}
+        },
+        "plugins": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["host", "commands"],
+            "properties": {"host": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"}, "commands": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/command"}}}
+          }
+        },
+        "entry_points": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "url"],
+            "properties": {"kind": {"enum": ["explorer", "dataset", "documentation", "llms_txt", "api"]}, "url": {"$ref": "#/$defs/https"}}
+          }
+        }
+      },
+      "dependentRequired": {"self_test": ["install"], "first_command": ["install"]}
+    },
+    "task": {
+      "type": "object", "additionalProperties": false, "required": ["task", "capability"],
+      "properties": {
+        "task": {"type": "string", "minLength": 8, "maxLength": 160, "pattern": "^\\S[^\\n\\r|]*$"},
+        "capability": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+        "next": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
     "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$"},
     "strings": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
@@ -56,7 +96,7 @@
     },
     "dependency": {
       "type": "object", "additionalProperties": false, "required": ["id", "version", "optional"],
-      "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"const": "0.1.x"}, "optional": {"type": "boolean"}}
+      "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/contract_line"}, "optional": {"type": "boolean"}}
     },
     "tool": {
       "type": "object", "additionalProperties": false,

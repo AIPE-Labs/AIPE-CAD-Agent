@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aipe-cad"
-version = "0.2.0"
+version = "0.3.0"
 description = "AIPE CAD Agent: parametric FreeCAD geometry (transformer, heat sink, cold plate, converter assembly) with interference and clearance checks for power-electronics converters"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -40,7 +40,7 @@ Changelog = "https://github.com/AIPE-Labs/AIPE-CAD-Agent/blob/main/CHANGELOG.md"
 where = ["src"]
 
 [tool.setuptools.package-data]
-aipe_cad = ["schemas/*.json", "freecad/*.py", "templates/*.json"]
+aipe_cad = ["schemas/*.json", "freecad/*.py", "templates/*.json", "data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

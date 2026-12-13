@@ -12,16 +12,16 @@ capabilities: [parametric-transformer-cad, heat-sink-cad, cold-plate-cad, conver
 inputs:
   - name: transformer-parameters
     description: 'E-core transformer parameters (core letters, bobbin, windings with wire data, insulation, terminals, mounting, check requirements) in SI metres.'
-    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/transformer.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.3.0/src/aipe_cad/schemas/transformer.schema.json'
   - name: heatsink-parameters
     description: 'Plate-fin heat sink parameters including device footprints and isolation hardware.'
-    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/heatsink.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.3.0/src/aipe_cad/schemas/heatsink.schema.json'
   - name: coldplate-parameters
     description: 'Liquid cold plate parameters with serpentine channel, cover, ports and device footprints.'
-    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/coldplate.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.3.0/src/aipe_cad/schemas/coldplate.schema.json'
   - name: assembly-parameters
     description: 'Converter assembly layout (chassis, cooling instances, transformer, boards with copper zones and keep-outs, connectors) referencing the component files.'
-    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.2.0/src/aipe_cad/schemas/assembly.schema.json'
+    schema: 'https://raw.githubusercontent.com/AIPE-Labs/AIPE-CAD-Agent/v0.3.0/src/aipe_cad/schemas/assembly.schema.json'
 outputs:
   - name: cad-geometry
     description: 'Editable FreeCAD FCStd document and STEP file per component and for the assembly; STEP product names equal the metadata body names.'
@@ -30,7 +30,36 @@ outputs:
   - name: cad-check-report
     description: 'JSON report of pairwise interference volumes, keep-out and envelope intrusions, fit distances and net-to-net clearance measurements against caller-supplied requirements.'
 dependencies: []
-compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: none}
+# integration "mapped": this package reads and writes no Engineering State itself; the mapping from state
+# fields to its parameter files is documented in docs/engineering-state-mapping.md and executed by AIPE-Workflows.
+compatibility: {core: 0.1.x, engineering_state: 0.1.x, integration: mapped}
+quickstart:
+  install: 'python -m pip install "aipe-cad @ git+https://github.com/AIPE-Labs/AIPE-CAD-Agent@v0.3.0"'
+  requires:
+    - python>=3.10
+    - git (the package is installed from its release tag, not from PyPI)
+    - FreeCAD 1.x providing freecadcmd, only for build, check and example (CI uses 1.1.3 from conda-forge; pip cannot install it)
+  # self_test passes without FreeCAD and then says that no geometry was built; with FreeCAD it also builds one heat sink.
+  self_test: aipe-cad self-test
+  # first_command prints the commands, parameter kinds, output files and exit codes as JSON; no FreeCAD, no files needed.
+  first_command: aipe-cad describe
+  entry_points:
+    - {kind: documentation, url: 'https://github.com/AIPE-Labs/AIPE-CAD-Agent/blob/v0.3.0/docs/agent-interface.md'}
+tasks:
+  - task: Build a transformer model (E-core, bobbin, windings) as STEP and FreeCAD files from SI-unit parameters
+    capability: parametric-transformer-cad
+    next: [aipe.pcb-agent, aipe.workflows]
+  - task: Build a plate-fin heat sink with mounted TO-247 devices as STEP and FreeCAD files from SI-unit parameters
+    capability: heat-sink-cad
+    next: [aipe.pcb-agent, aipe.workflows]
+  - task: Build a liquid cold plate with its coolant volume as STEP and FreeCAD files from SI-unit parameters
+    capability: cold-plate-cad
+    next: [aipe.pcb-agent, aipe.workflows]
+  - task: Place cooling, transformer, boards and connectors on a chassis and get the mass and envelope of the converter
+    capability: converter-assembly-cad
+    next: [aipe.pcb-agent, aipe.workflows]
+  - task: Check a generated model for interference between parts and for air clearance between electrical nets
+    capability: cad-interference-clearance-check
 tools:
   - id: python
     name: Python
@@ -73,6 +102,7 @@ validation:
     - tests/test_heatsink_coldplate_params.py
     - tests/test_assembly_params_and_schema.py
     - tests/test_cli_and_manifest.py
+    - tests/test_self_test.py
     - tests/test_freecad_workers.py
     - tests/test_freecad_geometry_checks.py
     - tests/test_cadquery_backend.py
@@ -84,5 +114,5 @@ validation:
     - 'Required clearance and creepage values are caller inputs; no compliance with any standard is asserted.'
     - 'TDK E65/32/27 and Wolfspeed TO-247-4L dimensions are nominal values transcribed from the cited data sheets and must be verified against the current revisions.'
     - 'Supported constructions only: E-core pairs with bobbin windings, extruded plate-fin heat sinks, serpentine cold plates, TO-247-style devices; no planar magnetics, power modules, busbars, capacitors or enclosure (docs/scope-and-scaling.md).'
-    - 'No Engineering State adapter in this repository; AIPE-Workflows maps the Engineering State to parameter files in its own adapter.'
-documentation: [README.md, docs/agent-interface.md, docs/parameters.md, docs/outputs-and-checks.md, docs/scope-and-scaling.md, docs/validation.md, examples/dab-10kw/README.md]
+    - 'No Engineering State adapter in this repository: the documented mapping (docs/engineering-state-mapping.md) is executed by AIPE-Workflows, which writes the parameter files and records the results in the state.'
+documentation: [README.md, docs/agent-interface.md, docs/engineering-state-mapping.md, docs/parameters.md, docs/outputs-and-checks.md, docs/scope-and-scaling.md, docs/validation.md, examples/dab-10kw/README.md]

@@ -4,8 +4,8 @@
 
 | Marker | What it covers | Where it runs |
 | --- | --- | --- |
-| (none) | parameter rules, derived geometry, JSON Schemas (sync with `schema.py`), CLI, capability manifest against the vendored Registry schema — 57 tests | every push, GitHub Actions `Tests / pure-Python tests` on Python 3.10, 3.11, 3.12 |
-| `freecad` | body volumes against closed-form formulas, STEP re-import volume check, a deliberate 1 mm interference (2.5e-6 m³) detected, clearance against an analytic 14.79 mm case, the full 10 kW DAB example build; hand-calculated bounding boxes, volumes, masses and centre of mass; core mass against the data sheet; STEP product names; PNG render; three scaling probes — 15 tests | every push, GitHub Actions job `FreeCAD geometry tests and DAB example`: FreeCAD 1.1.3 from conda-forge on a clean Ubuntu runner; a missing `freecadcmd` is an error there (`AIPE_CAD_REQUIRE_FREECAD=1`), not a skip |
+| (none) | parameter rules, derived geometry, JSON Schemas (sync with `schema.py`), CLI, capability manifest against the vendored Registry schema, the self-test command — 62 tests | every push, GitHub Actions `Tests / pure-Python tests` on Python 3.10, 3.11, 3.12 |
+| `freecad` | body volumes against closed-form formulas, STEP re-import volume check, a deliberate 1 mm interference (2.5e-6 m³) detected, clearance against an analytic 14.79 mm case, the full 10 kW DAB example build; hand-calculated bounding boxes, volumes, masses and centre of mass; core mass against the data sheet; STEP product names; PNG render; three scaling probes; the self-test with FreeCAD — 16 tests | every push, GitHub Actions job `FreeCAD geometry tests and DAB example`: FreeCAD 1.1.3 from conda-forge on a clean Ubuntu runner; a missing `freecadcmd` is an error there (`AIPE_CAD_REQUIRE_FREECAD=1`), not a skip |
 | `cadquery` | optional CadQuery backend (heat-sink body) — 2 tests | locally when `cadquery` is installed |
 
 Commands:
@@ -16,6 +16,17 @@ python -m pytest -m "not freecad and not cadquery"
 python -m pytest -m freecad
 AIPE_CAD_SKIP_FREECAD=1 python -m pytest
 ```
+
+## Self-test of an installed package
+
+`aipe-cad self-test` needs no checkout and no FreeCAD. It checks that the packaged schemas, templates and
+worker scripts are present and consistent, that an unbuildable parameter set is rejected, and that the
+closed-form volumes and masses of the template parts equal hand calculations (heat sink 89.0 cm³, core half
+43.52 cm³) and the values FreeCAD measured on the same models (stored in the package and kept equal to
+`examples/dab-10kw/*.metadata.json` by a test). Without FreeCAD it passes and states that no geometry was
+built; with FreeCAD it also builds the plain heat sink in a temporary directory and compares its volume with
+the hand calculation. CI runs it both ways: from the built wheel in an empty directory on a runner without
+FreeCAD, and in the FreeCAD job. It does not replace the FreeCAD test suite.
 
 ## What is checked for each generated model
 

@@ -6,6 +6,7 @@ Everything an automated caller needs is on the command line; no source reading i
 ## Sequence
 
 ```bash
+aipe-cad self-test                            # is the installed package complete and correct? exit 0/1; needs no FreeCAD
 aipe-cad find-freecad                         # {"found": true, "executable": ..., "version": ...}; exit 2 when absent
 aipe-cad template heatsink -o heatsink.json   # a complete, valid parameter file to edit
 aipe-cad schema heatsink                      # JSON Schema (draft 2020-12): every field, type, unit and default
@@ -16,6 +17,14 @@ aipe-cad build heatsink heatsink.json --out-dir out
 
 Kinds: `transformer`, `heatsink`, `coldplate`, `assembly`. All lengths are metres, masses kilograms,
 volumes cubic metres, angles degrees.
+
+Installed without a checkout:
+`python -m pip install "aipe-cad @ git+https://github.com/AIPE-Labs/AIPE-CAD-Agent@v0.3.0"`.
+`validate`, `resolve`, `schema`, `template`, `describe`, `materials` and `self-test` work without FreeCAD;
+`build`, `check` and `example` need it.
+
+`self-test` prints one `PASS`/`FAIL` line per check and ends with what a pass shows and what it does not.
+Without FreeCAD the last line starts with `NOT shown: no geometry was built`.
 
 ## Input
 

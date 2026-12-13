@@ -1,0 +1,35 @@
+{
+  "description": "Reference values for `aipe-cad self-test`. 'freecad' values are solid volumes and masses measured by FreeCAD on the packaged templates (recorded with FreeCAD 1.1.4 on Windows on 2026-10-21, reproduced to 1e-6 by CI with FreeCAD 1.1.3 on Linux); they are copied from examples/dab-10kw/*.metadata.json and a repository test keeps them equal. 'hand' values are worked out by hand from the template dimensions. Units: m^3, kg.",
+  "hand": {
+    "heatsink_volume_without_holes_m3": {
+      "value": 8.9e-05,
+      "working": "base 80*80*8 mm = 51 200 mm^3; 12 fins of 60*1.5*35 mm = 37 800 mm^3"
+    },
+    "transformer_core_half_volume_m3": {
+      "value": 4.35186e-05,
+      "working": "65.2*27.4*32.6 - 2*12.1*27.4*22.2 = 58 239.0 - 14 720.4 mm^3",
+      "rel_tol": 1e-05
+    }
+  },
+  "freecad": {
+    "transformer": {
+      "core_half_volume_m3": 4.351887199999998e-05,
+      "total_mass_kg": 0.7085570075981155
+    },
+    "heatsink": {
+      "body_volume_m3": 8.836238235502743e-05
+    },
+    "coldplate": {
+      "plate_volume_m3": 0.00030214923077007816,
+      "coolant_volume_m3": 4.2153291463989345e-05,
+      "cover_volume_m3": 8.611490046668675e-05
+    },
+    "assembly": {
+      "chassis_volume_m3": 0.00027057421205251724
+    }
+  },
+  "freecad_versions": {
+    "recorded": "1.1.4 (Windows 11)",
+    "reproduced_in_ci": "1.1.3 (conda-forge, Ubuntu)"
+  }
+}

@@ -20,6 +20,16 @@ manufacturable designs, and nothing asserts compliance with any standard.
 
 ## Installation
 
+Without a checkout, to try the command line and validate parameter files (no FreeCAD needed for these):
+
+```bash
+python -m pip install "aipe-cad @ git+https://github.com/AIPE-Labs/AIPE-CAD-Agent@v0.3.0"
+aipe-cad self-test      # passes without FreeCAD and says what it could not check
+aipe-cad describe       # commands, parameter kinds, output files and exit codes as JSON
+```
+
+Building geometry needs FreeCAD:
+
 Python ≥ 3.10 and FreeCAD 1.x providing `freecadcmd`. This repository is all you need; no other AIPE
 package is required.
 
@@ -71,7 +81,7 @@ print(job.totals["mass_kg"], job.check_summary["status"], job.files["render_png"
 
 ## Project Information
 
-- Version: 0.2.0 ([changelog](CHANGELOG.md))
+- Version: 0.3.0 ([changelog](CHANGELOG.md))
 - Status: Prototype (geometry and checks executed in CI with FreeCAD 1.1.3 on Linux, and locally with 1.1.4 on Windows; illustrative models only)
 - Developer: Fulong Li
 - Organisation: Spirit Connect / AIPE Labs
@@ -82,6 +92,7 @@ print(job.totals["mass_kg"], job.check_summary["status"], job.files["render_png"
 - [Parameters and derived rules](docs/parameters.md)
 - [Interface for agents and scripts](docs/agent-interface.md)
 - [Outputs, checks and limitations](docs/outputs-and-checks.md)
+- [Mapping between the AIPE Engineering State and the parameter files](docs/engineering-state-mapping.md)
 - [Scope, and what changes from a few kilowatts to a hundred](docs/scope-and-scaling.md)
 - [Validation record and test matrix](docs/validation.md)
 - [10 kW DAB example](examples/dab-10kw/README.md)
